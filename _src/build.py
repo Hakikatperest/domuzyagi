@@ -15,6 +15,7 @@ Tek gerçek kaynak: _src/products.json
 Kullanım:  python3 _src/build.py
 """
 import json, os, re, sys, html
+from w4_imza import imza_ic as _w4_ic, imza_tam as _w4_tam  # Web4Medya imzası tek kaynak
 from datetime import datetime, timedelta, timezone
 
 KOK  = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -277,7 +278,7 @@ def footer(kok='/'):
     </div>
     <div class="ftr-bt">
       <p>&copy; <span class="yil"></span> {t(S['ad'])}. Tüm hakları saklıdır.</p>
-      <p class="ftr-imza">Web Tasarım: <a href="https://www.web4medya.com/web-tasarim" target="_blank" rel="noopener" title="Web4Medya web tasarım">Web4Medya</a></p>
+      {_w4_tam('html.w4i-gorunur .onl{opacity:0!important;visibility:hidden!important;pointer-events:none!important}', True)}
     </div>
   </div>
 </footer>'''
