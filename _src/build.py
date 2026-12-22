@@ -191,8 +191,11 @@ def duyuru():
 </div>'''
 
 
-def header(kok='/'):
-    capa = '' if kok == '/' else kok      # anasayfada çıplak #çapa → yumuşak kaydırma
+def header(ic=False):
+    # Bağlantılar her sayfada KÖK-GÖRELİ ("/urun/…"); "/" üst-göreli yol kullanılmaz
+    # (Google URL rehberi). ic=True: iç sayfa → çapalar "/#urunler" olur.
+    kok = '/'
+    capa = '/' if ic else ''              # anasayfada çıplak #çapa → yumuşak kaydırma
     return f'''<header class="hdr">
   <div class="container hdr-in">
     <a href="{kok}" class="logo">
@@ -238,8 +241,9 @@ def header(kok='/'):
 <div class="scrim"></div>'''
 
 
-def footer(kok='/'):
-    capa = '' if kok == '/' else kok
+def footer(ic=False):
+    kok = '/'
+    capa = '/' if ic else ''
     urun_linkleri = "".join(
         f'<li><a href="{kok}urun/{u["slug"]}/">{t(u["tam_ad"])}</a></li>' for u in URUNLER)
     return f'''<footer class="ftr">
@@ -356,7 +360,7 @@ def urun_secici(kok='/', aktif=None):
         satirlar.append(f'''
         <div class="pick-i{aktif_sinif}">
           <a class="pick-g" href="{kok}urun/{u['slug']}/" tabindex="-1" aria-hidden="true">
-            <img src="{kok}images/{u['gorsel']}" alt="" width="{en}" height="{boy}" loading="lazy">
+            <img src="{kok}images/{u['gorsel']}" alt="{e(u['tam_ad'])}" width="{en}" height="{boy}" loading="lazy">
           </a>
           <div class="pick-t">
             <b><a href="{kok}urun/{u['slug']}/">{t(u['tam_ad'])}</a>{rozet}</b>
@@ -527,7 +531,7 @@ def urun_icerik(u):
     s = open(yol, encoding='utf-8').read().strip()
     kz = paket_kazanci(u)
     for k, v in {
-        '[KOK]':     '../../',
+        '[KOK]':     '/',
         '[FIYAT]':   tl(u['fiyat']),
         '[YIL]':     str(datetime.now().year),
         '[TELEFON]': S['telefon_gosterim'],
@@ -551,7 +555,7 @@ def urun_icerik(u):
     return s, sss
 
 
-def makale_serit(kok='../../', haric=('domuz-yagi-fiyatlari',)):
+def makale_serit(kok='/', haric=('domuz-yagi-fiyatlari',)):
     """Ürün sayfasından makalelere giden bağlantı şeridi. Makale sayfalarında
     ürün mini şeridi zaten vardı; bu onun ters yönü — iç bağlantı iki taraflı olsun.
     ⚠ .art-g ızgarası 4 sütun: 5 kart basılırsa son kart tek başına satırda kalır.
@@ -677,8 +681,8 @@ def urun_sayfasi(u):
       <p>Üyelik veya form doldurmak gerekmez. Adedi seçip <strong>WhatsApp ile Sipariş Ver</strong> butonuna basın — siparişiniz mesaja hazır olarak gelir. Dilerseniz <a href="tel:{S['telefon']}">{S['telefon_gosterim']}</a> numarasını arayarak doğrudan sipariş verebilirsiniz. Her gün {S['calisma_saati']} arası ulaşabilirsiniz.</p>'''
     digerleri = [x for x in URUNLER if x['id'] != u['id']]
     kart = "".join(f'''
-        <a class="rel" href="../{x['slug']}/">
-          <img src="../../images/{x['gorsel']}" alt="{e(x['ad'])} {e(x['gramaj_etiket'])}" width="{x['gorsel_en']}" height="{x['gorsel_boy']}" loading="lazy">
+        <a class="rel" href="/urun/{x['slug']}/">
+          <img src="/images/{x['gorsel']}" alt="{e(x['ad'])} {e(x['gramaj_etiket'])}" width="{x['gorsel_en']}" height="{x['gorsel_boy']}" loading="lazy">
           <span class="rel-b">
             <b>{t(x['ad'])}</b>
             <span>{t(x['gramaj_etiket'])}</span>
@@ -740,6 +744,8 @@ def urun_sayfasi(u):
     aciklama = (u.get('seo_desc') or
                 f"{u['feed_aciklama']} Fiyat: {tl(u['fiyat'])}. Telefon veya WhatsApp ile sipariş."
                 ).replace('[FIYAT]', tl(u['fiyat']))
+    if u.get('seo_kelime'):
+        meta_dogrula('urun/' + u['slug'], u['seo_kelime'], aciklama)
     return f'''<!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -765,7 +771,7 @@ def urun_sayfasi(u):
 
 {IKON_HEAD}
 {SPEK}
-<link rel="stylesheet" href="../../assets/site.css?v={VER}">
+<link rel="stylesheet" href="/assets/site.css?v={VER}">
 
 <script async src="https://www.googletagmanager.com/gtag/js?id={S['ga_id']}"></script>
 <script>
@@ -786,13 +792,13 @@ def urun_sayfasi(u):
 
 {duyuru()}
 
-{header('../../')}
+{header(ic=True)}
 
 <div class="crumb-bar">
   <div class="container">
     <nav class="crumb" aria-label="Site haritası">
-      <a href="../../">Ana Sayfa</a>{ikon("right")}
-      <a href="../../#urunler">Ürünler</a>{ikon("right")}
+      <a href="/">Ana Sayfa</a>{ikon("right")}
+      <a href="/#urunler">Ürünler</a>{ikon("right")}
       <span>{t(u['tam_ad'])}</span>
     </nav>
   </div>
@@ -801,8 +807,8 @@ def urun_sayfasi(u):
 <section class="sec">
   <div class="container">
     <div class="pdp">
-      <div class="pdp-img" data-lb="../../images/{u['gorsel']}" data-lb-cap="{e(u['ad'])} {e(u['gramaj_etiket'])}">
-        <img src="../../images/{u['gorsel']}" alt="{e(u['ad'])} {e(u['gramaj_etiket'])}" width="{u['gorsel_en']}" height="{u['gorsel_boy']}" fetchpriority="high">
+      <div class="pdp-img" data-lb="/images/{u['gorsel']}" data-lb-cap="{e(u['ad'])} {e(u['gramaj_etiket'])}">
+        <img src="/images/{u['gorsel']}" alt="{e(u['ad'])} {e(u['gramaj_etiket'])}" width="{u['gorsel_en']}" height="{u['gorsel_boy']}" fetchpriority="high">
         <span class="p-zoom">{ikon("zoom")}</span>
       </div>
 
@@ -846,7 +852,7 @@ def urun_sayfasi(u):
 
 <section class="sec sec-cream">
   <div class="container">
-    {siparis_bolumu('../../', tekil=True, aktif=u['id'])}
+    {siparis_bolumu('/', tekil=True, aktif=u['id'])}
   </div>
 </section>
 
@@ -902,23 +908,63 @@ def urun_sayfasi(u):
   </div>
 </section>
 
-{footer('../../')}
+{footer(ic=True)}
 
 {sabitler()}
 
 {dy_cfg()}
-<script src="../../assets/site.js?v={VER}" defer></script>{rozet_blok()}
+<script src="/assets/site.js?v={VER}" defer></script>{rozet_blok()}
 </body>
 </html>
 '''
 
 
 # ─────────────────────────── bilgi sayfaları ───────────────────────────
+# Meta description (2026-12-22 SEO denetimi): düz cümle, en çok 160 karakter, sayfanın hedef
+# kelimesi en az 2 kez. Görünen özet paragrafı (pg-ozet) DEĞİŞMEZ; burada olmayan sayfada
+# meta olarak yine özet kullanılır. Yalnız sayfada yazan bilgi — yeni iddia ekleme.
+BILGI_META = {
+    'gizlilik-politikasi': ('gizlilik politikası',
+        'Gizlilik politikası: sipariş sürecinde topladığımız kişisel verileri hangi amaçla '
+        'işlediğimizi ve haklarınızı açıklar. KVKK metni ve gizlilik politikası.'),
+    'iade-ve-cayma-hakki': ('iade ve cayma hakkı',
+        'İade ve cayma hakkı: cayma hakkınız, iade koşulları, hijyen istisnası ve bedel iadesi '
+        'süreci. Domuz yağı siparişlerinde iade ve cayma hakkı koşulları.'),
+    'teslimat-ve-odeme': ('teslimat ve ödeme',
+        'Teslimat ve ödeme koşulları: tüm siparişlerde ücretsiz kargo, teslim süresi ve kabul '
+        'edilen ödeme yöntemleri. Domuz yağı siparişlerinde teslimat ve ödeme.'),
+    'on-bilgilendirme-formu': ('ön bilgilendirme formu',
+        'Ön bilgilendirme formu: satıcı bilgileri, ürün fiyatları, ödeme ve teslimat koşulları '
+        'ile cayma hakkı. Sipariş öncesi ön bilgilendirme formu metni.'),
+    'mesafeli-satis-sozlesmesi': ('mesafeli satış sözleşmesi',
+        'Mesafeli satış sözleşmesi: taraflar, sözleşme konusu ürünler, ödeme ve teslimat '
+        'şartları, cayma hakkı. Siparişlerde geçerli mesafeli satış sözleşmesi metni.'),
+}
+
+
+def meta_dogrula(sayfa, kelime, metin):
+    """Description kuralı bozulursa üretimi durdur (≤160 karakter, kelime ≥2, soru yok)."""
+    kucuk = lambda x: x.replace('İ', 'i').replace('I', 'ı').lower()
+    sorun = []
+    if len(metin) > 160:
+        sorun.append(f'{len(metin)} karakter (>160)')
+    if kucuk(metin).count(kucuk(kelime)) < 2:
+        sorun.append(f'«{kelime}» 2\'den az')
+    if '?' in metin:
+        sorun.append('soru cümlesi')
+    if sorun:
+        sys.exit(f'META AÇIKLAMA HATASI {sayfa}: {"; ".join(sorun)} → {metin}')
+    return metin
+
+
 def bilgi_sayfasi(slug, baslik, ozet, govde, indeksle=True):
+    meta = ozet
+    if slug in BILGI_META:
+        meta = meta_dogrula(slug, *BILGI_META[slug])
     semalar = {
         "@context": "https://schema.org",
         "@graph": [
-            {"@type": "WebPage", "name": baslik, "description": ozet,
+            {"@type": "WebPage", "name": baslik, "description": meta,
              "url": f"{URL}/{slug}/", "inLanguage": "tr-TR"},
             {"@type": "BreadcrumbList", "itemListElement": [
                 {"@type": "ListItem", "position": 1, "name": "Ana Sayfa", "item": f"{URL}/"},
@@ -931,14 +977,14 @@ def bilgi_sayfasi(slug, baslik, ozet, govde, indeksle=True):
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{t(baslik)} | {t(S['ad'])}</title>
-<meta name="description" content="{e(ozet)}">
+<meta name="description" content="{e(meta)}">
 <link rel="canonical" href="{URL}/{slug}/">
 <meta name="robots" content="{'index, follow' if indeksle else 'noindex, follow'}">
 <meta name="theme-color" content="#132428">
 {DOGRULAMA}
 {IKON_HEAD}
 {SPEK}
-<link rel="stylesheet" href="../assets/site.css?v={VER}">
+<link rel="stylesheet" href="/assets/site.css?v={VER}">
 <script type="application/ld+json">
 {json.dumps(semalar, ensure_ascii=False, indent=2)}
 </script>
@@ -950,12 +996,12 @@ def bilgi_sayfasi(slug, baslik, ozet, govde, indeksle=True):
 
 {duyuru()}
 
-{header('../')}
+{header(ic=True)}
 
 <div class="crumb-bar">
   <div class="container">
     <nav class="crumb" aria-label="Site haritası">
-      <a href="../">Ana Sayfa</a>{ikon("right")}
+      <a href="/">Ana Sayfa</a>{ikon("right")}
       <span>{t(baslik)}</span>
     </nav>
   </div>
@@ -975,12 +1021,12 @@ def bilgi_sayfasi(slug, baslik, ozet, govde, indeksle=True):
   </div>
 </section>
 
-{footer('../')}
+{footer(ic=True)}
 
 {sabitler()}
 
 {dy_cfg()}
-<script src="../assets/site.js?v={VER}" defer></script>{rozet_blok()}
+<script src="/assets/site.js?v={VER}" defer></script>{rozet_blok()}
 </body>
 </html>
 '''
@@ -1070,7 +1116,7 @@ def siparis_alindi_sayfasi():
       </div>
 
       <p data-ok-yok class="ok-yok" hidden>Görüntülenecek sipariş bulunamadı.
-      <a href="../#siparis">Sipariş formuna dönün</a>.</p>''' + gcr_blok()
+      <a href="/#siparis">Sipariş formuna dönün</a>.</p>''' + gcr_blok()
 
     return bilgi_sayfasi('siparis-alindi', 'Siparişiniz Alındı',
                          'Sipariş numaranız, sipariş özetiniz ve ödeme bilgileri.',
@@ -1223,7 +1269,7 @@ def hukuk_sayfalari():
       </div>
       <p>Cayma hakkının kullanılması hâlinde ödenen bedel, ürünün satıcıya ulaşmasından
       itibaren <strong>14 gün içinde</strong> tüketicinin bildireceği IBAN'a iade edilir.
-      Ayrıntı: <a href="../iade-ve-cayma-hakki/">İade ve Cayma Hakkı</a>.</p>'''
+      Ayrıntı: <a href="/iade-ve-cayma-hakki/">İade ve Cayma Hakkı</a>.</p>'''
 
     sikayet = '''<h2>Uyuşmazlık ve şikâyet</h2>
       <p>Sözleşmeden doğan uyuşmazlıklarda, Ticaret Bakanlığı'nca her yıl belirlenen parasal
@@ -1236,7 +1282,7 @@ def hukuk_sayfalari():
       {S['kargo_servis'].lower()} ile gönderilir. Teslim süresi bulunduğunuz ile göre
       değişmekle birlikte genellikle <strong>{S['kargo_sure']}</strong> içindedir; yasal azami
       süre 30 gündür. <strong>Kargo ücreti alınmaz.</strong> Ürünler ısıya dayanıklı özel
-      ambalajla gönderilir. Ayrıntı: <a href="../teslimat-ve-odeme/">Teslimat ve Ödeme</a>.</p>'''
+      ambalajla gönderilir. Ayrıntı: <a href="/teslimat-ve-odeme/">Teslimat ve Ödeme</a>.</p>'''
 
     odeme = '''<h2>Ödeme</h2>
       <p>Ödeme yöntemi <strong>havale / EFT</strong>'dir. Sipariş tamamlandığında hesap
@@ -1318,7 +1364,7 @@ def hukuk_sayfalari():
       <p>Ad, telefon ve adres bilgileri yalnızca siparişin oluşturulması, teslimi ve yasal
       saklama yükümlülükleri için işlenir; pazarlama amacıyla kullanılmaz ve üçüncü kişilerle
       paylaşılmaz (kargo firması hariç). Ayrıntı:
-      <a href="../gizlilik-politikasi/">Gizlilik Politikası</a>.</p>
+      <a href="/gizlilik-politikasi/">Gizlilik Politikası</a>.</p>
 
       {sikayet}
 
@@ -1392,21 +1438,23 @@ def kargo_notu():
 
 def makale_sayfasi(slug):
     m = MAKALE_META[slug]
+    if m.get('kelime'):
+        meta_dogrula(slug, m['kelime'], m['desc'])
     govde = open(os.path.join(SRC, 'makaleler', slug + '.html'), encoding='utf-8').read()
     govde = govde.replace('<!-- FIYAT-TABLOSU -->', fiyat_tablosu())
     govde = govde.replace('<!-- KARGO-NOTU -->', kargo_notu())
 
     digerleri = [x for x in MAKALE_SIRA if x != slug]
     ilgili = "".join(f'''
-        <a class="art" href="../{x}/">
-          <div class="art-i"><img src="../images/{MAKALE_KART[x][1]}" alt="{e(MAKALE_KART[x][0])}" {olcu(MAKALE_KART[x][1])} loading="lazy"></div>
+        <a class="art" href="/{x}/">
+          <div class="art-i"><img src="/images/{MAKALE_KART[x][1]}" alt="{e(MAKALE_KART[x][0])}" {olcu(MAKALE_KART[x][1])} loading="lazy"></div>
           <div class="art-b"><h3>{t(MAKALE_KART[x][0])}</h3>
           <span class="art-l">Devamını Oku {ikon("right")}</span></div>
         </a>''' for x in digerleri)
 
     urun_serit = "".join(f'''
-        <a class="mini" href="../urun/{u['slug']}/">
-          <img src="../images/{u['gorsel']}" alt="{e(u['tam_ad'])}" {olcu(u['gorsel'])} loading="lazy">
+        <a class="mini" href="/urun/{u['slug']}/">
+          <img src="/images/{u['gorsel']}" alt="{e(u['tam_ad'])}" {olcu(u['gorsel'])} loading="lazy">
           <span><b>{t(u['tam_ad'])}</b><i>{tl(u['fiyat'])}</i></span>
         </a>''' for u in URUNLER)
 
@@ -1452,7 +1500,7 @@ def makale_sayfasi(slug):
 
 {IKON_HEAD}
 {SPEK}
-<link rel="stylesheet" href="../assets/site.css?v={VER}">
+<link rel="stylesheet" href="/assets/site.css?v={VER}">
 
 <script async src="https://www.googletagmanager.com/gtag/js?id={S['ga_id']}"></script>
 <script>
@@ -1473,12 +1521,12 @@ def makale_sayfasi(slug):
 
 {duyuru()}
 
-{header('../')}
+{header(ic=True)}
 
 <section class="pg-hero">
   <div class="container">
     <nav class="crumb" aria-label="Site haritası">
-      <a href="../">Ana Sayfa</a>{ikon("right")}
+      <a href="/">Ana Sayfa</a>{ikon("right")}
       <span>{t(m['h1'])}</span>
     </nav>
     <h1>{t(m['h1'])}</h1>
@@ -1508,7 +1556,7 @@ def makale_sayfasi(slug):
       <h3>Sipariş vermek için</h3>
       <p>Formu doldurun, WhatsApp'tan yazın ya da doğrudan arayın.</p>
       <div class="row">
-        <a href="../#siparis" class="btn btn-gold">{ikon("box")} Sipariş Formu</a>
+        <a href="/#siparis" class="btn btn-gold">{ikon("box")} Sipariş Formu</a>
         <a href="https://wa.me/{S['whatsapp']}" class="btn btn-wa" target="_blank" rel="noopener">{ikon("wa","ico ico-f")} WhatsApp</a>
         <a href="tel:{S['telefon']}" class="btn btn-ghost">{ikon("phone")} {S['telefon_gosterim']}</a>
       </div>
@@ -1528,12 +1576,12 @@ def makale_sayfasi(slug):
   </div>
 </section>
 
-{footer('../')}
+{footer(ic=True)}
 
 {sabitler()}
 
 {dy_cfg()}
-<script src="../assets/site.js?v={VER}" defer></script>{rozet_blok()}
+<script src="/assets/site.js?v={VER}" defer></script>{rozet_blok()}
 </body>
 </html>
 '''
@@ -1658,8 +1706,8 @@ def anasayfa():
     # ikon seti de üreticiden gelsin — index.html'de bayat kopya kalmasın
     s = isaretci_degistir(s, 'IKONLAR', IKONLAR.rstrip())
     s = isaretci_degistir(s, 'DUYURU', duyuru())
-    s = isaretci_degistir(s, 'HEADER', header('/'))
-    s = isaretci_degistir(s, 'FOOTER', footer('/'))
+    s = isaretci_degistir(s, 'HEADER', header())
+    s = isaretci_degistir(s, 'FOOTER', footer())
 
     s = isaretci_degistir(s, 'URUNLER', "\n".join(urun_karti(u) for u in URUNLER))
 
