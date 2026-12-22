@@ -772,6 +772,7 @@ def urun_sayfasi(u):
 {IKON_HEAD}
 {SPEK}
 <link rel="stylesheet" href="/assets/site.css?v={VER}">
+<noscript><style>.fx{{opacity:1;transform:none}}</style></noscript>
 
 <script async src="https://www.googletagmanager.com/gtag/js?id={S['ga_id']}"></script>
 <script>
@@ -985,6 +986,7 @@ def bilgi_sayfasi(slug, baslik, ozet, govde, indeksle=True):
 {IKON_HEAD}
 {SPEK}
 <link rel="stylesheet" href="/assets/site.css?v={VER}">
+<noscript><style>.fx{{opacity:1;transform:none}}</style></noscript>
 <script type="application/ld+json">
 {json.dumps(semalar, ensure_ascii=False, indent=2)}
 </script>
@@ -1501,6 +1503,7 @@ def makale_sayfasi(slug):
 {IKON_HEAD}
 {SPEK}
 <link rel="stylesheet" href="/assets/site.css?v={VER}">
+<noscript><style>.fx{{opacity:1;transform:none}}</style></noscript>
 
 <script async src="https://www.googletagmanager.com/gtag/js?id={S['ga_id']}"></script>
 <script>
